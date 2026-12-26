@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="kara">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KARA-WIN — Android'de Windows Programları</title>
+  <meta name="description" content="Android cihazlarda Windows (.exe) programlarını Box64 ve Wine ile çalıştırmak için açık kaynaklı, kutucuksuz, saf siyah-beyaz uygulama." />
+  <style>
+    :root {
+      --bg: #000000;
+      --fg: #ffffff;
+    }
+
+    html[data-theme="beyaz"] {
+      --bg: #ffffff;
+      --fg: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 56px 24px 96px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    h2 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    p {
+      max-width: 64ch;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--fg);
+      margin: 44px 0;
+    }
+
+    a, button, label.file-trigger {
+      color: var(--fg);
+      background: transparent;
+      border: 0;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 1.5px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    a:hover, button:hover, label.file-trigger:hover {
+      text-decoration-thickness: 3px;
+    }
+
+    .subtitle {
+      margin-top: 18px;
+      font-size: 1.05rem;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .spec-label {
+      font-weight: 700;
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    pre {
+      background: transparent;
+      color: var(--fg);
+      overflow-x: auto;
+      font: inherit;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
+
+    input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    #pe-output {
+      margin-top: 18px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>KARA-WIN</h1>
+      <button id="theme-toggle" type="button" aria-label="Tema değiştir">BEYAZ</button>
+    </header>
+
+    <p class="subtitle">
+      Android cihazlarda Windows (.exe) programlarını çalıştırmak için açık kaynaklı
+      Box64 + Wine + proot yöneticisi ve PE ikili analiz aracı. Sıfır kutucuk. Yalnızca kara veya beyaz.
+    </p>
+
+    <nav class="actions" aria-label="Ana bağlantılar">
+      <a href="https://github.com/dokmenkaan-lab/karawin/releases/latest/download/karawin-v1.0.0.apk">→ APK İNDİR (v1.0.0)</a>
+      <a href="https://github.com/dokmenkaan-lab/karawin">→ GITHUB KAYNAK KODU</a>
+      <a href="https://github.com/dokmenkaan-lab/karawin/releases">→ TÜM SÜRÜMLER</a>
+    </nav>
+
+    <hr />
+
+    <section aria-labelledby="ozellikler">
+      <h2 id="ozellikler">01 / NE YAPAR</h2>
+      <ul class="spec-list">
+        <li><span class="spec-label">PE32 / PE32+ ANALİZİ</span><span>x86, x86_64, ARM64 mimarisi, alt sistem ve DLL taraması</span></li>
+        <li><span class="spec-label">BOX64 + WINE MOTORU</span><span>proot konteynerinde x86/x64 Windows yazılımlarını başlatır</span></li>
+        <li><span class="spec-label">GRAFİK PROFİLLERİ</span><span>Turnip + DXVK, VirGL veya LLVMpipe yazılım işleme</span></li>
+        <li><span class="spec-label">ROOTFS İÇE AKTARMA</span><span>Özel .tar / .tar.gz Linux + Box64 + Wine paketini doğrudan açar</span></li>
+        <li><span class="spec-label">SAF MONOKROM ARAYÜZ</span><span>Kutucuk yok, kart yok, gölge yok — sadece #000000 ve #FFFFFF</span></li>
+      </ul>
+    </section>
+
+    <hr />
+
+    <section aria-labelledby="incele">
+      <h2 id="incele">02 / TARAYICIDA .EXE İNCELE</h2>
+      <p>
+        APK kurmadan önce herhangi bir Windows .exe dosyasını seçip mimarisini ve uyumluluk profilini cihazından çıkmadan kontrol edebilirsin.
+      </p>
+      <div class="actions">
+        <label class="file-trigger" for="exe-input">→ .EXE DOSYASI SEÇ</label>
+        <input id="exe-input" type="file" accept=".exe,.dll" />
+      </div>
+      <div id="pe-output">Dosya seçilmedi.</div>
+    </section>
+
+    <hr />
+
+    <section aria-labelledby="kurulum">
+      <h2 id="kurulum">03 / KURULUM VE ÇALIŞTIRMA</h2>
+      <ol class="steps">
+        <li>1. Yukarıdaki bağlantıdan karawin-v1.0.0.apk dosyasını indirip Android 8.0+ cihazına kur.</li>
+        <li>2. Uygulama içinden .EXE DOSYASI SEÇ diyerek çalıştırmak istediğin Windows programını yükle.</li>
+        <li>3. ROOTFS PAKETİ İÇE AKTAR ile proot + Box64 + Wine içeren .tar.gz kök sistemini ekle.</li>
+        <li>4. Windows sürümü (Win10/Win11/Win7), Box64 profili ve grafik sürücüsünü seçip PROGRAMI ÇALIŞTIR de.</li>
+      </ol>
+      <pre>git clone https://github.com/dokmenkaan-lab/karawin.git
+cd karawin
+gradle assembleDebug</pre>
+    </section>
+
+    <hr />
+
+    <footer>
+      <span>KARA-WIN — AÇIK KAYNAK (MIT)</span>
+      <a href="https://github.com/dokmenkaan-lab/karawin">github.com/dokmenkaan-lab/karawin</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      const saved = localStorage.getItem("karawin_theme");
+      if (saved === "beyaz" || saved === "kara") {
+        root.setAttribute("data-theme", saved);
+      }
+
+      function syncLabel() {
+        const current = root.getAttribute("data-theme");
+        btn.textContent = current === "kara" ? "BEYAZ" : "KARA";
+      }
+      syncLabel();
+
+      btn.addEventListener("click", function () {
+        const next = root.getAttribute("data-theme") === "kara" ? "beyaz" : "kara";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("karawin_theme", next);
+        syncLabel();
+      });
+
+      const input = document.getElementById("exe-input");
+      const out = document.getElementById("pe-output");
+
+      input.addEventListener("change", async function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const buf = await file.slice(0, 65536).arrayBuffer();
+        const view = new DataView(buf);
+        if (buf.byteLength < 64 || view.getUint8(0) !== 0x4D || view.getUint8(1) !== 0x5A) {
+          out.textContent = "DOSYA: " + file.name + "\nHATA : Geçerli MZ/PE Windows .exe başlığı bulunamadı.";
+          return;
+        }
+        const peOffset = view.getUint32(60, true);
+        if (peOffset + 24 > buf.byteLength ||
+            view.getUint8(peOffset) !== 0x50 ||
+            view.getUint8(peOffset + 1) !== 0x45) {
+          out.textContent = "DOSYA: " + file.name + "\nHATA : PE imzası okunamadı.";
+          return;
+        }
+        const machine = view.getUint16(peOffset + 4, true);
+        const sections = view.getUint16(peOffset + 6, true);
+        const optMagic = view.getUint16(peOffset + 24, true);
+        const subsystem = peOffset + 24 + 70 <= buf.byteLength
+          ? view.getUint16(peOffset + 24 + 68, true)
+          : 0;
+
+        const archMap = {
+          0x014c: "x86 (32-bit)",
+          0x8664: "x86_64 (64-bit)",
+          0xAA64: "ARM64"
+        };
+        const subMap = {
+          2: "Windows GUI (Masaüstü)",
+          3: "Windows CUI (Konsol)"
+        };
+        const is64 = optMagic === 0x20B;
+        const runner = (is64 ? "Box64 + Wine64" : "Box64 (WoW64) + Wine") + (subsystem === 2 ? " + X11" : " (Konsol)");
+        out.textContent = [
+          "DOSYA     : " + file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)",
+          "MİMARİ    : " + (archMap[machine] || ("0x" + machine.toString(16).toUpperCase())),
+          "ALT SİSTEM: " + (subMap[subsystem] || ("Kod " + subsystem)),
+          "BÖLÜMLER  : " + sections,
+          "ÖNERİLEN  : " + runner
+        ].join("\n");
+      });
+    })();
+  </script>
+</body>
+</html>
