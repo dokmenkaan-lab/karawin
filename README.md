@@ -3,7 +3,7 @@
 Android cihazlarda Windows (`.exe`) programlarını **Box64 + Wine + proot** altyapısıyla yönetmek ve çalıştırmak için geliştirilmiş açık kaynaklı, kutucuksuz, saf siyah-beyaz Android uygulaması.
 
 - **Web Sitesi (Ücretsiz / GitHub Pages):** https://dokmenkaan-lab.github.io/karawin/
-- **APK İndir:** https://github.com/dokmenkaan-lab/karawin/releases
+- **Doğrudan APK İndir:** https://dokmenkaan-lab.github.io/karawin/karawin-v1.0.0.apk
 
 ## Özellikler
 
